@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Village Eco Stay — Byron Bay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://js.stripe.com/v3/"></script>
+<style>
+:root {
+  --soil:    #2c2016;
+  --bark:    #3d2b18;
+  --clay:    #7a5535;
+  --warm:    #b5824a;
+  --straw:   #e8d5b0;
+  --linen:   #f4ede0;
+  --cream:   #faf6ee;
+  --sage:    #5a6e4a;
+  --fern:    #7a9464;
+  --mist:    #c8d8be;
+  --sky:     #d4e3d0;
+  --white:   #ffffff;
+  --r-sm:    4px;
+  --r-md:    10px;
+  --r-lg:    18px;
+  --r-xl:    28px;
+  --ease:    cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; font-size:16px; }
+body {
+  font-family:'Outfit', sans-serif;
+  background:var(--cream);
+  color:var(--soil);
+  overflow-x:hidden;
+}
+
+/* ─── CURSOR ─── */
+body { cursor:none; }
+#cursor {
+  width:10px; height:10px;
+  background:var(--fern);
+  border-radius:50%;
+  position:fixed; top:0; left:0;
+  pointer-events:none; z-index:9999;
+  transform:translate(-50%,-50%);
+  transition:transform 0.1s var(--ease), width 0.3s var(--ease), height 0.3s var(--ease), background 0.3s;
+}
+#cursor.big { width:40px; height:40px; background:rgba(90,110,74,0.15); }
+a, button { cursor:none; }
+
+/* ─── NAV ─── */
+#nav {
+  position:fixed; top:0; left:0; right:0; z-index:500;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.5rem 4rem;
+  transition:all 0.4s var(--ease);
+}
+#nav.scrolled {
+  background:rgba(250,246,238,0.96);
+  backdrop-filter:blur(16px);
+  padding:1rem 4rem;
+  border-bottom:1px solid rgba(44,32,22,0.08);
+  box-shadow:0 4px 24px rgba(44,32,22,0.06);
+}
+.nav-logo {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.5rem; font-weight:400;
+  color:var(--white); letter-spacing:0.04em;
+  line-height:1.1; text-decoration:none;
+  transition:color 0.4s;
+}
+#nav.scrolled .nav-logo { color:var(--soil); }
+.nav-logo span { font-style:italic; font-weight:300; color:rgba(255,255,255,0.7); }
+#nav.scrolled .nav-logo span { color:var(--fern); }
+.nav-links { display:flex; align-items:center; gap:2.5rem; list-style:none; }
+.nav-links a {
+  font-size:0.78rem; font-weight:400; letter-spacing:0.12em;
+  text-transform:uppercase; color:rgba(255,255,255,0.8);
+  text-decoration:none; transition:color 0.3s;
+}
+#nav.scrolled .nav-links a { color:var(--soil); opacity:0.7; }
+.nav-links a:hover { color:white !important; opacity:1 !important; }
+#nav.scrolled .nav-links a:hover { color:var(--fern) !important; opacity:1 !important; }
+.nav-book {
+  background:rgba(255,255,255,0.15);
+  border:1px solid rgba(255,255,255,0.4);
+  color:white !important; opacity:1 !important;
+  padding:0.55rem 1.4rem !important;
+  border-radius:40px !important;
+  backdrop-filter:blur(8px);
+  transition:background 0.3s, border-color 0.3s !important;
+}
+.nav-book:hover { background:rgba(255,255,255,0.25) !important; }
+#nav.scrolled .nav-book {
+  background:var(--fern) !important;
+  border-color:var(--fern) !important;
+  color:white !important;
+}
+#nav.scrolled .nav-book:hover { background:var(--sage) !important; }
+
+/* ─── HERO ─── */
+#hero {
+  height:100vh; min-height:680px;
+  position:relative;
+  display:flex; flex-direction:column;
+  justify-content:flex-end;
+  overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:url('https://images.unsplash.com/photo-1596178065887-1198b6148b2b?w=1800&q=85&auto=format&fit=crop') center/cover no-repeat;
+}
+.hero-bg::after {
+  content:'';
+  position:absolute; inset:0;
+  background:linear-gradient(
+    to bottom,
+    rgba(20,30,15,0.35) 0%,
+    rgba(20,30,15,0.1) 40%,
+    rgba(20,30,15,0.55) 75%,
+    rgba(20,30,15,0.82) 100%
+  );
+}
+.hero-content {
+  position:relative; z-index:2;
+  padding:0 4rem 5rem;
+  display:grid; grid-template-columns:1fr auto;
+  align-items:flex-end; gap:3rem;
+}
+.hero-left {}
+.hero-location {
+  display:inline-flex; align-items:center; gap:0.6rem;
+  font-size:0.72rem; font-weight:400; letter-spacing:0.2em; text-transform:uppercase;
+  color:rgba(255,255,255,0.65); margin-bottom:1.5rem;
+}
+.hero-location::before {
+  content:''; width:20px; height:1px; background:rgba(255,255,255,0.4);
+}
+.hero-title {
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(3.2rem, 7vw, 6rem);
+  font-weight:300; line-height:1.0;
+  color:white; letter-spacing:-0.01em;
+  margin-bottom:1.5rem;
+}
+.hero-title em { font-style:italic; color:rgba(232,213,176,0.95); display:block; }
+.hero-sub {
+  font-size:0.95rem; font-weight:300; line-height:1.8;
+  color:rgba(255,255,255,0.7); max-width:480px; margin-bottom:2.5rem;
+}
+.hero-actions { display:flex; gap:1rem; flex-wrap:wrap; }
+.btn-hero-primary {
+  background:var(--fern); color:white;
+  padding:0.9rem 2rem; border-radius:40px;
+  font-size:0.85rem; font-weight:400; letter-spacing:0.06em;
+  border:none; text-decoration:none; display:inline-block;
+  transition:background 0.3s, transform 0.3s var(--ease);
+}
+.btn-hero-primary:hover { background:var(--sage); transform:translateY(-2px); }
+.btn-hero-ghost {
+  background:transparent; color:white;
+  padding:0.9rem 2rem; border-radius:40px;
+  font-size:0.85rem; font-weight:400; letter-spacing:0.06em;
+  border:1px solid rgba(255,255,255,0.4); text-decoration:none; display:inline-block;
+  transition:background 0.3s, border-color 0.3s, transform 0.3s var(--ease);
+}
+.btn-hero-ghost:hover { background:rgba(255,255,255,0.1); border-color:rgba(255,255,255,0.7); transform:translateY(-2px); }
+.hero-right {}
+.hero-card {
+  background:rgba(255,255,255,0.12);
+  backdrop-filter:blur(20px);
+  border:1px solid rgba(255,255,255,0.2);
+  border-radius:20px; padding:2rem;
+  min-width:260px;
+}
+.hero-card-label { font-size:0.68rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:1.25rem; }
+.hero-card-stat { margin-bottom:1rem; }
+.hero-card-num {
+  font-family:'Cormorant Garamond', serif;
+  font-size:2.4rem; font-weight:300; color:white; line-height:1;
+}
+.hero-card-desc { font-size:0.78rem; color:rgba(255,255,255,0.55); margin-top:0.25rem; }
+.hero-card-divider { border:none; border-top:1px solid rgba(255,255,255,0.12); margin:1rem 0; }
+.hero-scroll {
+  position:absolute; bottom:2.5rem; left:50%; transform:translateX(-50%);
+  z-index:2; display:flex; flex-direction:column; align-items:center; gap:0.5rem;
+}
+.hero-scroll-text { font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:rgba(255,255,255,0.5); }
+.hero-scroll-line {
+  width:1px; height:40px; background:rgba(255,255,255,0.3);
+  animation:scrollDrop 2s ease infinite;
+}
+@keyframes scrollDrop {
+  0%,100% { transform:scaleY(1); transform-origin:top; opacity:0.4; }
+  50% { transform:scaleY(0.4); transform-origin:top; opacity:1; }
+}
+
+/* ─── SECTIONS COMMON ─── */
+.section-tag {
+  display:inline-flex; align-items:center; gap:0.6rem;
+  font-size:0.68rem; font-weight:400; letter-spacing:0.2em; text-transform:uppercase;
+  color:var(--fern); margin-bottom:0.85rem;
+}
+.section-tag::before { content:''; width:18px; height:1px; background:var(--fern); }
+.section-title {
+  font-family:'Cormorant Garamond', serif;
+  font-size:clamp(2.2rem,4vw,3.2rem); font-weight:300;
+  color:var(--soil); line-height:1.1;
+}
+.section-title em { font-style:italic; color:var(--clay); }
+
+/* ─── STAYS ─── */
+#stays { padding:7rem 4rem; background:var(--cream); }
+.stays-header {
+  display:grid; grid-template-columns:1fr 1fr; align-items:end;
+  gap:2rem; margin-bottom:4rem;
+}
+.stays-header p {
+  font-size:0.95rem; font-weight:300; line-height:1.85;
+  color:var(--soil); opacity:0.65; align-self:end;
+}
+.stays-grid {
+  display:grid; grid-template-columns:1fr 1fr; gap:2rem;
+}
+
+/* ─── BIG CABIN CARD ─── */
+.stay-card {
+  background:var(--white); border-radius:var(--r-xl);
+  overflow:hidden;
+  border:1px solid rgba(44,32,22,0.07);
+  transition:transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.stay-card:hover { transform:translateY(-6px); box-shadow:0 24px 64px rgba(44,32,22,0.1); }
+.stay-card.featured {
+  grid-row:span 2;
+  display:flex; flex-direction:column;
+}
+.stay-img {
+  position:relative; overflow:hidden;
+}
+.stay-card.featured .stay-img { flex:1; min-height:340px; }
+.stay-card:not(.featured) .stay-img { height:200px; }
+.stay-img-bg {
+  width:100%; height:100%;
+  transition:transform 0.6s var(--ease);
+}
+.stay-card:hover .stay-img-bg { transform:scale(1.04); }
+.stay-pill {
+  position:absolute; top:1rem; left:1rem;
+  background:rgba(250,246,238,0.95); backdrop-filter:blur(8px);
+  font-size:0.68rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase;
+  color:var(--soil); padding:0.35rem 0.85rem; border-radius:40px;
+}
+.stay-pill.green { background:var(--fern); color:white; }
+.stay-body { padding:1.75rem; }
+.stay-card.featured .stay-body { padding:2rem 2.25rem 2.25rem; }
+.stay-name {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.5rem; font-weight:400; color:var(--soil); margin-bottom:0.4rem;
+}
+.stay-card.featured .stay-name { font-size:2rem; }
+.stay-desc {
+  font-size:0.83rem; font-weight:300; line-height:1.75;
+  color:var(--soil); opacity:0.6; margin-bottom:1.25rem;
+}
+.stay-tags { display:flex; flex-wrap:wrap; gap:0.45rem; margin-bottom:1.5rem; }
+.stay-tag {
+  background:var(--sky); color:var(--sage);
+  font-size:0.7rem; font-weight:400; padding:0.3rem 0.75rem;
+  border-radius:40px; letter-spacing:0.04em;
+}
+.stay-footer { display:flex; align-items:center; justify-content:space-between; }
+.stay-price {}
+.stay-price-from { font-size:0.68rem; color:var(--soil); opacity:0.45; letter-spacing:0.06em; text-transform:uppercase; }
+.stay-price-amount {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.8rem; font-weight:400; color:var(--soil); line-height:1;
+}
+.stay-price-per { font-size:0.75rem; color:var(--soil); opacity:0.45; }
+.btn-stay {
+  background:var(--soil); color:var(--linen);
+  padding:0.75rem 1.5rem; border-radius:40px;
+  font-size:0.8rem; font-weight:400; letter-spacing:0.04em;
+  border:none; transition:background 0.3s, transform 0.25s var(--ease);
+}
+.btn-stay:hover { background:var(--fern); transform:scale(1.03); }
+
+/* ─── SEASON BADGE ─── */
+.season-banner {
+  display:inline-flex; align-items:center; gap:0.5rem;
+  font-size:0.72rem; letter-spacing:0.08em;
+  padding:0.35rem 0.85rem; border-radius:40px; margin-bottom:1rem;
+}
+.season-low  { background:#e8f4e8; color:#3a6b3a; }
+.season-high { background:#fff3dc; color:#7a5200; }
+.season-peak { background:#fdecea; color:#8b2020; }
+
+/* ─── EXPERIENCES ─── */
+#experiences { padding:7rem 4rem; background:var(--linen); }
+.exp-grid {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1.5rem; margin-top:4rem;
+}
+.exp-card {
+  padding:2rem 1.75rem 1.75rem;
+  background:var(--cream); border-radius:var(--r-lg);
+  border:1px solid rgba(44,32,22,0.07);
+  transition:transform 0.35s var(--ease), box-shadow 0.35s var(--ease);
+  position:relative; overflow:hidden;
+}
+.exp-card::before {
+  content:''; position:absolute; bottom:0; left:0; right:0; height:3px;
+  background:var(--fern); transform:scaleX(0); transform-origin:left;
+  transition:transform 0.4s var(--ease);
+}
+.exp-card:hover { transform:translateY(-4px); box-shadow:0 16px 48px rgba(44,32,22,0.08); }
+.exp-card:hover::before { transform:scaleX(1); }
+.exp-num {
+  font-family:'Cormorant Garamond', serif;
+  font-size:3rem; font-weight:300; color:var(--mist); line-height:1;
+  margin-bottom:1rem; display:block;
+}
+.exp-title { font-family:'Cormorant Garamond', serif; font-size:1.25rem; color:var(--soil); margin-bottom:0.5rem; }
+.exp-desc { font-size:0.82rem; font-weight:300; line-height:1.7; color:var(--soil); opacity:0.6; }
+
+/* ─── BOOKING ─── */
+#book { background:var(--soil); }
+.book-wrap {
+  display:grid; grid-template-columns:1fr 1.1fr;
+  min-height:100vh;
+}
+.book-left {
+  padding:6rem 4rem;
+  display:flex; flex-direction:column; justify-content:center;
+  background:url('https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=900&q=80&auto=format&fit=crop') center/cover no-repeat;
+  position:relative;
+}
+.book-left::after {
+  content:''; position:absolute; inset:0;
+  background:linear-gradient(135deg, rgba(44,32,22,0.88) 0%, rgba(44,32,22,0.55) 100%);
+}
+.book-left-content { position:relative; z-index:2; }
+.book-left .section-tag { color:var(--warm); }
+.book-left .section-tag::before { background:var(--warm); }
+.book-left .section-title { color:var(--linen); }
+.book-left .section-title em { color:var(--straw); }
+.book-left p {
+  font-size:0.9rem; font-weight:300; line-height:1.9;
+  color:rgba(244,237,224,0.65); margin-top:1.25rem; max-width:380px;
+}
+.book-perks { margin-top:2.5rem; display:flex; flex-direction:column; gap:0.85rem; }
+.book-perk {
+  display:flex; align-items:flex-start; gap:0.85rem;
+}
+.perk-bullet {
+  width:22px; height:22px; border-radius:50%;
+  background:rgba(122,148,100,0.25);
+  border:1px solid rgba(122,148,100,0.5);
+  display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; margin-top:1px;
+}
+.perk-bullet::after {
+  content:''; width:6px; height:6px;
+  background:var(--fern); border-radius:50%;
+}
+.perk-text { font-size:0.85rem; font-weight:300; color:rgba(244,237,224,0.7); line-height:1.5; }
+.perk-text strong { color:var(--linen); font-weight:400; }
+
+/* ─── FORM ─── */
+.book-right {
+  background:var(--cream); padding:4rem 3.5rem;
+  overflow-y:auto;
+}
+.form-head { margin-bottom:2.5rem; }
+.form-title {
+  font-family:'Cormorant Garamond', serif;
+  font-size:2rem; font-weight:400; color:var(--soil); margin-bottom:0.3rem;
+}
+.form-sub { font-size:0.82rem; font-weight:300; color:var(--soil); opacity:0.5; }
+
+/* Season indicator */
+.season-indicator {
+  display:flex; align-items:center; gap:0.75rem;
+  padding:0.85rem 1.1rem; border-radius:var(--r-md);
+  margin-bottom:1.75rem; font-size:0.82rem; font-weight:400;
+  transition:all 0.4s;
+}
+.si-low  { background:#e8f4e8; color:#2a5a2a; border:1px solid #c5e4c5; }
+.si-high { background:#fff8e8; color:#6b4400; border:1px solid #f5dfa0; }
+.si-peak { background:#fff0ee; color:#7a2020; border:1px solid #f5c5c0; }
+.si-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+.si-low .si-dot  { background:#4a9a4a; }
+.si-high .si-dot { background:#e0960a; }
+.si-peak .si-dot { background:#d04040; }
+
+/* Stay type selector */
+.stay-selector {
+  display:grid; grid-template-columns:repeat(2,1fr); gap:0.65rem;
+  margin-bottom:1.5rem;
+}
+.stay-opt {
+  border:1.5px solid rgba(44,32,22,0.12);
+  border-radius:var(--r-md); padding:1rem;
+  cursor:none; transition:all 0.25s var(--ease);
+  background:white; position:relative;
+}
+.stay-opt:hover { border-color:var(--fern); }
+.stay-opt.active { border-color:var(--fern); background:rgba(122,148,100,0.06); }
+.stay-opt.active::after {
+  content:'✓';
+  position:absolute; top:0.6rem; right:0.85rem;
+  color:var(--fern); font-size:0.75rem; font-weight:500;
+}
+.stay-opt-name { font-size:0.82rem; font-weight:500; color:var(--soil); margin-bottom:0.2rem; }
+.stay-opt-cap { font-size:0.7rem; color:var(--soil); opacity:0.45; margin-bottom:0.4rem; }
+.stay-opt-price {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.2rem; color:var(--fern);
+}
+
+.frow { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.fg { display:flex; flex-direction:column; gap:0.4rem; margin-bottom:1rem; }
+.fg label {
+  font-size:0.68rem; font-weight:500; letter-spacing:0.12em;
+  text-transform:uppercase; color:var(--soil); opacity:0.55;
+}
+.fg input, .fg select {
+  padding:0.85rem 1rem;
+  border:1.5px solid rgba(44,32,22,0.12);
+  border-radius:var(--r-md);
+  background:var(--white);
+  font-family:'Outfit', sans-serif;
+  font-size:0.88rem; color:var(--soil);
+  transition:border-color 0.25s; outline:none;
+  -webkit-appearance:none;
+}
+.fg input:focus, .fg select:focus { border-color:var(--fern); }
+.fg select {
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232c2016' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 1rem center;
+  padding-right:2.5rem; cursor:none;
+}
+
+/* guests counter */
+.guests-row {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0.85rem 1rem; border:1.5px solid rgba(44,32,22,0.12);
+  border-radius:var(--r-md); background:var(--white); margin-bottom:1rem;
+}
+.g-label { font-size:0.85rem; color:var(--soil); font-weight:400; }
+.g-ctrl { display:flex; align-items:center; gap:0.75rem; }
+.g-btn {
+  width:28px; height:28px; border-radius:50%;
+  border:1.5px solid rgba(44,32,22,0.15);
+  background:none; font-size:1rem; font-weight:300;
+  color:var(--soil); display:flex; align-items:center; justify-content:center;
+  transition:all 0.2s;
+}
+.g-btn:hover { background:var(--fern); border-color:var(--fern); color:white; }
+.g-num { font-size:0.95rem; font-weight:500; color:var(--soil); min-width:18px; text-align:center; }
+
+/* Price breakdown */
+.price-box {
+  background:var(--linen);
+  border-radius:var(--r-md); padding:1.25rem 1.4rem;
+  margin:1.25rem 0;
+}
+.pr { display:flex; justify-content:space-between; align-items:center; padding:0.3rem 0; }
+.pr-l { font-size:0.8rem; color:var(--soil); opacity:0.55; }
+.pr-v { font-size:0.82rem; font-weight:500; color:var(--soil); }
+.pr-divider { border:none; border-top:1px solid rgba(44,32,22,0.08); margin:0.5rem 0; }
+.pr-total-l { font-size:0.9rem; font-weight:500; color:var(--soil); opacity:1; }
+.pr-total-v {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.6rem; font-weight:400; color:var(--fern);
+}
+
+/* card element */
+.card-wrap {
+  border:1.5px solid rgba(44,32,22,0.12);
+  border-radius:var(--r-md); padding:0.9rem 1rem;
+  background:var(--white); transition:border-color 0.25s;
+  margin-bottom:0.35rem;
+}
+.card-wrap.f { border-color:var(--fern); }
+#card-err { font-size:0.75rem; color:#c0392b; min-height:18px; margin-bottom:0.75rem; }
+
+/* Pay button */
+.btn-pay {
+  width:100%; padding:1.1rem;
+  background:var(--fern); color:white;
+  font-family:'Outfit', sans-serif; font-size:0.92rem; font-weight:400;
+  letter-spacing:0.05em; border:none; border-radius:40px;
+  display:flex; align-items:center; justify-content:center; gap:0.75rem;
+  transition:background 0.3s, transform 0.25s var(--ease);
+}
+.btn-pay:hover:not(:disabled) { background:var(--sage); transform:translateY(-2px); }
+.btn-pay:disabled { opacity:0.55; }
+.spinner {
+  width:18px; height:18px;
+  border:2px solid rgba(255,255,255,0.3);
+  border-top-color:white; border-radius:50%;
+  animation:spin 0.65s linear infinite; display:none;
+}
+@keyframes spin { to { transform:rotate(360deg); } }
+.loading .spinner { display:block; }
+.loading .pay-label { display:none; }
+.ssl-note {
+  text-align:center; font-size:0.7rem;
+  color:var(--soil); opacity:0.35; margin-top:0.75rem;
+  display:flex; align-items:center; justify-content:center; gap:0.4rem;
+}
+
+/* ─── ABOUT ─── */
+#about { background:var(--linen); padding:7rem 4rem; }
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:5rem; align-items:center; margin-top:4rem; }
+.about-imgs { position:relative; height:520px; }
+.about-img-1 {
+  position:absolute; top:0; left:0; width:72%; height:400px;
+  border-radius:var(--r-xl); overflow:hidden;
+}
+.about-img-2 {
+  position:absolute; bottom:0; right:0; width:55%; height:300px;
+  border-radius:var(--r-xl); overflow:hidden;
+  border:6px solid var(--linen);
+}
+.aimg {
+  width:100%; height:100%; object-fit:cover;
+  transition:transform 0.6s var(--ease);
+}
+.about-img-1:hover .aimg, .about-img-2:hover .aimg { transform:scale(1.04); }
+.about-badge {
+  position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  background:var(--fern); color:white;
+  width:90px; height:90px; border-radius:50%;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  font-family:'Cormorant Garamond', serif; text-align:center;
+  border:4px solid var(--linen); z-index:3;
+}
+.about-badge-num { font-size:1.5rem; font-weight:400; line-height:1; }
+.about-badge-text { font-size:0.58rem; font-weight:300; opacity:0.85; letter-spacing:0.05em; }
+.about-text {}
+.about-text p {
+  font-size:0.95rem; font-weight:300; line-height:1.9;
+  color:var(--soil); opacity:0.7; margin-top:1.25rem;
+}
+.about-text p + p { margin-top:1rem; }
+.about-values { display:grid; grid-template-columns:1fr 1fr; gap:1rem; margin-top:2.5rem; }
+.av-card {
+  padding:1.25rem; border-radius:var(--r-md);
+  background:var(--cream); border:1px solid rgba(44,32,22,0.06);
+}
+.av-title { font-size:0.8rem; font-weight:500; color:var(--soil); margin-bottom:0.3rem; }
+.av-desc { font-size:0.75rem; font-weight:300; color:var(--soil); opacity:0.55; line-height:1.6; }
+
+/* ─── REVIEWS ─── */
+#reviews { padding:7rem 4rem; background:var(--cream); }
+.rev-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1.5rem; margin-top:4rem; }
+.rev-card {
+  background:var(--white); border-radius:var(--r-lg); padding:2rem;
+  border:1px solid rgba(44,32,22,0.07);
+  transition:transform 0.35s var(--ease);
+}
+.rev-card:hover { transform:translateY(-3px); }
+.rev-stars { color:var(--warm); font-size:0.85rem; letter-spacing:0.1em; margin-bottom:1rem; }
+.rev-text {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.1rem; font-weight:300; font-style:italic;
+  color:var(--soil); line-height:1.7; margin-bottom:1.5rem;
+}
+.rev-author { display:flex; align-items:center; gap:0.75rem; }
+.rev-avatar {
+  width:40px; height:40px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:0.78rem; font-weight:500; color:white; flex-shrink:0;
+}
+.rev-name { font-size:0.85rem; font-weight:500; color:var(--soil); }
+.rev-loc { font-size:0.73rem; color:var(--soil); opacity:0.45; }
+
+/* ─── FAQ ─── */
+#faq { background:var(--linen); padding:7rem 4rem; }
+.faq-inner { max-width:720px; margin:3.5rem auto 0; }
+.faq-item { border-bottom:1px solid rgba(44,32,22,0.09); }
+.faq-q {
+  width:100%; background:none; border:none;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:1.35rem 0; font-family:'Outfit', sans-serif;
+  font-size:0.95rem; font-weight:400; color:var(--soil);
+  text-align:left; transition:color 0.25s;
+}
+.faq-q:hover { color:var(--fern); }
+.faq-icon {
+  width:22px; height:22px; border:1.5px solid rgba(44,32,22,0.2);
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  flex-shrink:0; transition:all 0.3s var(--ease); color:var(--sage); font-size:1rem; line-height:1;
+}
+.faq-item.open .faq-icon {
+  background:var(--fern); border-color:var(--fern); color:white; transform:rotate(45deg);
+}
+.faq-a {
+  max-height:0; overflow:hidden;
+  transition:max-height 0.4s var(--ease), padding 0.3s;
+  font-size:0.87rem; font-weight:300; color:var(--soil); opacity:0.65; line-height:1.8;
+}
+.faq-item.open .faq-a { max-height:200px; padding-bottom:1.35rem; }
+
+/* ─── FOOTER ─── */
+footer {
+  background:var(--soil);
+  padding:5rem 4rem 2.5rem;
+}
+.footer-top {
+  display:grid; grid-template-columns:2.5fr 1fr 1fr 1fr;
+  gap:3rem; padding-bottom:3rem;
+  border-bottom:1px solid rgba(255,255,255,0.07);
+  margin-bottom:2rem;
+}
+.footer-logo {
+  font-family:'Cormorant Garamond', serif;
+  font-size:1.6rem; font-weight:300; color:var(--linen);
+  margin-bottom:1rem;
+}
+.footer-logo span { font-style:italic; color:var(--fern); }
+.footer-desc {
+  font-size:0.83rem; font-weight:300; line-height:1.85;
+  color:rgba(244,237,224,0.45); max-width:260px;
+}
+.footer-col h4 {
+  font-size:0.65rem; font-weight:500; letter-spacing:0.18em;
+  text-transform:uppercase; color:rgba(244,237,224,0.4);
+  margin-bottom:1.25rem;
+}
+.footer-col ul { list-style:none; display:flex; flex-direction:column; gap:0.65rem; }
+.footer-col a {
+  font-size:0.83rem; font-weight:300;
+  color:rgba(244,237,224,0.5); text-decoration:none;
+  transition:color 0.25s;
+}
+.footer-col a:hover { color:var(--linen); }
+.footer-bottom {
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:0.73rem; color:rgba(244,237,224,0.3);
+}
+.footer-bottom a { color:rgba(244,237,224,0.3); text-decoration:none; }
+.footer-bottom a:hover { color:rgba(244,237,224,0.6); }
+.footer-links { display:flex; gap:2rem; }
+
+/* ─── SUCCESS ─── */
+#overlay {
+  display:none; position:fixed; inset:0; z-index:800;
+  background:rgba(20,15,8,0.8); backdrop-filter:blur(10px);
+  align-items:center; justify-content:center;
+}
+#overlay.show { display:flex; }
+.success-box {
+  background:var(--cream); border-radius:var(--r-xl);
+  padding:3.5rem; max-width:460px; width:90%; text-align:center;
+}
+.sc-icon {
+  width:68px; height:68px; background:var(--fern); border-radius:50%;
+  display:flex; align-items:center; justify-content:center; margin:0 auto 1.75rem;
+}
+.sc-title {
+  font-family:'Cormorant Garamond', serif;
+  font-size:2.2rem; font-weight:300; color:var(--soil); margin-bottom:0.75rem;
+}
+.sc-text {
+  font-size:0.88rem; font-weight:300; color:var(--soil);
+  opacity:0.65; line-height:1.8; margin-bottom:1.75rem;
+}
+.sc-ref {
+  background:var(--linen); border-radius:var(--r-md);
+  padding:0.85rem 1.25rem; margin-bottom:2rem;
+  font-size:0.85rem; font-weight:500; color:var(--fern);
+  letter-spacing:0.06em;
+}
+.sc-close {
+  background:var(--soil); color:var(--linen);
+  padding:0.9rem 2.5rem; border-radius:40px;
+  border:none; font-family:'Outfit',sans-serif;
+  font-size:0.85rem; font-weight:400; letter-spacing:0.04em;
+  transition:background 0.3s;
+}
+.sc-close:hover { background:var(--fern); }
+
+/* ─── ANIMATIONS ─── */
+.reveal { opacity:0; transform:translateY(28px); transition:opacity 0.7s var(--ease), transform 0.7s var(--ease); }
+.reveal.in { opacity:1; transform:translateY(0); }
+.reveal-2 { transition-delay:0.12s !important; }
+.reveal-3 { transition-delay:0.24s !important; }
+.reveal-4 { transition-delay:0.36s !important; }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width:1100px) {
+  #nav { padding:1.25rem 2rem; }
+  #nav.scrolled { padding:0.9rem 2rem; }
+  .stays-grid { grid-template-columns:1fr; }
+  .stay-card.featured { grid-row:auto; }
+  #stays, #experiences, #about, #reviews, #faq { padding:5rem 2.5rem; }
+  footer { padding:4rem 2.5rem 2rem; }
+  .footer-top { grid-template-columns:1fr 1fr; }
+  .exp-grid { grid-template-columns:1fr 1fr; }
+  .rev-grid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:768px) {
+  .nav-links { display:none; }
+  .hero-content { grid-template-columns:1fr; padding:0 2rem 4rem; }
+  .hero-right { display:none; }
+  .book-wrap { grid-template-columns:1fr; }
+  .book-left { min-height:280px; }
+  .about-grid { grid-template-columns:1fr; }
+  .about-imgs { height:300px; margin-bottom:2rem; }
+  .exp-grid { grid-template-columns:1fr 1fr; }
+  .rev-grid { grid-template-columns:1fr; }
+  .footer-top { grid-template-columns:1fr; }
+  .frow { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">The Village <span>Eco Stay</span></a>
+  <ul class="nav-links">
+    <li><a href="#stays">Stays</a></li>
+    <li><a href="#experiences">Experiences</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#reviews">Reviews</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#book" class="nav-book">Book Now</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-location">Byron Bay Hinterland · NSW</div>
+      <h1 class="hero-title">
+        Wild at heart,<br>
+        <em>gentle on the earth.</em>
+      </h1>
+      <p class="hero-sub">Five handcrafted timber micro-caravans and one spacious cabin, nestled in the Byron Bay hinterland. Sauna, cold plunge, jacuzzi, and the sound of the rainforest.</p>
+      <div class="hero-actions">
+        <a href="#book" class="btn-hero-primary">Reserve Your Stay</a>
+        <a href="#stays" class="btn-hero-ghost">Explore Cabins</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <div class="hero-card">
+        <div class="hero-card-label">At a glance</div>
+        <div class="hero-card-stat">
+          <div class="hero-card-num">6</div>
+          <div class="hero-card-desc">Unique stays available</div>
+        </div>
+        <hr class="hero-card-divider">
+        <div class="hero-card-stat">
+          <div class="hero-card-num">4.97</div>
+          <div class="hero-card-desc">Average guest rating</div>
+        </div>
+        <hr class="hero-card-divider">
+        <div class="hero-card-stat">
+          <div class="hero-card-num">100%</div>
+          <div class="hero-card-desc">Solar powered & off-grid</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <div class="hero-scroll-text">Scroll</div>
+    <div class="hero-scroll-line"></div>
+  </div>
+</section>
+
+<!-- STAYS -->
+<section id="stays">
+  <div class="stays-header reveal">
+    <div>
+      <div class="section-tag">Where you'll sleep</div>
+      <h2 class="section-title">Tiny homes,<br><em>enormous souls.</em></h2>
+    </div>
+    <p>Each micro-caravan is handcrafted from sustainably harvested local hardwood. The Big Cabin offers a more spacious retreat for groups of up to four.</p>
+  </div>
+  <div class="stays-grid">
+
+    <!-- BIG CABIN — featured -->
+    <div class="stay-card featured reveal">
+      <div class="stay-img">
+        <svg class="stay-img-bg" viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+          <defs>
+            <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a2e1a"/><stop offset="100%" stop-color="#3d5a35"/></linearGradient>
+            <linearGradient id="g1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3d5a2a"/><stop offset="100%" stop-color="#2d4228"/></linearGradient>
+          </defs>
+          <rect width="600" height="420" fill="url(#sky1)"/>
+          <!-- Stars -->
+          <g fill="#f5f0e8" opacity="0.5"><circle cx="80" cy="40" r="1.5"/><circle cx="160" cy="25" r="1"/><circle cx="280" cy="55" r="1.5"/><circle cx="400" cy="30" r="1"/><circle cx="520" cy="45" r="1.5"/><circle cx="50" cy="90" r="1"/><circle cx="450" cy="70" r="1"/><circle cx="560" cy="20" r="1.5"/></g>
+          <!-- Moon -->
+          <circle cx="510" cy="65" r="28" fill="#f4ede0" opacity="0.85"/>
+          <circle cx="522" cy="58" r="23" fill="#2d4a2a"/>
+          <!-- Trees bg -->
+          <g fill="#1a2e1a" opacity="0.5"><path d="M0,420 L0,120 L55,420 Z"/><path d="M500,420 L520,110 L580,420 Z"/><path d="M560,420 L575,130 L610,420 Z"/></g>
+          <!-- Trees mid -->
+          <g fill="#243d22" opacity="0.7"><path d="M20,420 L50,180 L90,420 Z"/><path d="M480,420 L510,165 L550,420 Z"/><path d="M530,420 L555,185 L580,420 Z"/></g>
+          <!-- Ground -->
+          <rect x="0" y="330" width="600" height="90" fill="url(#g1)"/>
+          <!-- BIG CABIN BODY -->
+          <rect x="140" y="195" width="320" height="145" rx="5" fill="#8b6914"/>
+          <!-- Wood lines -->
+          <g stroke="#9a7820" stroke-width="1" opacity="0.45"><line x1="140" y1="215" x2="460" y2="215"/><line x1="140" y1="235" x2="460" y2="235"/><line x1="140" y1="255" x2="460" y2="255"/><line x1="140" y1="275" x2="460" y2="275"/><line x1="140" y1="295" x2="460" y2="295"/><line x1="140" y1="315" x2="460" y2="315"/></g>
+          <!-- Big Roof -->
+          <path d="M118,200 L300,130 L482,200 Z" fill="#5a3f18"/>
+          <path d="M124,200 L300,137 L476,200 Z" fill="#6b4f22"/>
+          <!-- Porch roof -->
+          <path d="M118,200 L140,195 L460,195 L482,200 Z" fill="#4a3010" opacity="0.8"/>
+          <!-- Big windows x2 -->
+          <rect x="155" y="215" width="70" height="52" rx="4" fill="#c4b896" opacity="0.8"/>
+          <line x1="190" y1="215" x2="190" y2="267" stroke="#a09070" stroke-width="1.5"/>
+          <line x1="155" y1="241" x2="225" y2="241" stroke="#a09070" stroke-width="1.5"/>
+          <rect x="155" y="215" width="70" height="52" rx="4" fill="#f5d78e" opacity="0.3"/>
+          <rect x="375" y="215" width="70" height="52" rx="4" fill="#c4b896" opacity="0.8"/>
+          <line x1="410" y1="215" x2="410" y2="267" stroke="#a09070" stroke-width="1.5"/>
+          <line x1="375" y1="241" x2="445" y2="241" stroke="#a09070" stroke-width="1.5"/>
+          <rect x="375" y="215" width="70" height="52" rx="4" fill="#f5d78e" opacity="0.25"/>
+          <!-- Door (wide double) -->
+          <rect x="264" y="235" width="72" height="105" rx="4" fill="#5a3a12"/>
+          <line x1="300" y1="235" x2="300" y2="340" stroke="#6b4f22" stroke-width="2"/>
+          <circle cx="290" cy="292" r="3" fill="#c4956a"/>
+          <circle cx="310" cy="292" r="3" fill="#c4956a"/>
+          <!-- Wheels (4) -->
+          <circle cx="185" cy="340" r="16" fill="#1a1008" stroke="#2d2010" stroke-width="2"/>
+          <circle cx="185" cy="340" r="7" fill="#2d2010"/>
+          <circle cx="280" cy="340" r="16" fill="#1a1008" stroke="#2d2010" stroke-width="2"/>
+          <circle cx="280" cy="340" r="7" fill="#2d2010"/>
+          <circle cx="340" cy="340" r="16" fill="#1a1008" stroke="#2d2010" stroke-width="2"/>
+          <circle cx="340" cy="340" r="7" fill="#2d2010"/>
+          <circle cx="420" cy="340" r="16" fill="#1a1008" stroke="#2d2010" stroke-width="2"/>
+          <circle cx="420" cy="340" r="7" fill="#2d2010"/>
+          <!-- Porch deck -->
+          <rect x="135" y="330" width="330" height="12" rx="3" fill="#6b4f22" opacity="0.8"/>
+          <!-- String lights -->
+          <path d="M140,195 Q230,182 300,180 Q370,182 460,195" stroke="#f5d78e" stroke-width="1.2" fill="none" opacity="0.9"/>
+          <g fill="#f5d78e" opacity="0.95"><circle cx="170" cy="190" r="3"/><circle cx="210" cy="184" r="3"/><circle cx="255" cy="181" r="3"/><circle cx="300" cy="180" r="3"/><circle cx="345" cy="181" r="3"/><circle cx="390" cy="184" r="3"/><circle cx="430" cy="189" r="3"/></g>
+          <!-- Chimney smoke -->
+          <rect x="238" y="120" width="16" height="22" rx="3" fill="#4a2f12"/>
+          <path d="M246,118 Q240,100 248,85 Q253,72 244,60" stroke="#c8d4c0" stroke-width="2.5" fill="none" opacity="0.45" stroke-linecap="round"/>
+          <!-- Firepit outside -->
+          <ellipse cx="520" cy="360" rx="22" ry="8" fill="#1a1008" opacity="0.5"/>
+          <circle cx="520" cy="350" r="12" fill="#ff8c42" opacity="0.8"/>
+          <circle cx="520" cy="352" r="6" fill="#ffb347" opacity="0.9"/>
+          <!-- Ferns -->
+          <g fill="#2d4228" opacity="0.8"><ellipse cx="60" cy="390" rx="65" ry="32"/><ellipse cx="540" cy="385" rx="70" ry="35"/><ellipse cx="300" cy="400" rx="100" ry="28"/></g>
+        </svg>
+        <div class="stay-pill green">Sleeps 3–4</div>
+      </div>
+      <div class="stay-body">
+        <div class="stay-name">The Big Cabin</div>
+        <div class="stay-desc">Our most spacious timber caravan — fully self-contained with a full kitchen, two sleeping zones, and a wide wraparound deck. Perfect for groups of up to four who want space without losing the magic.</div>
+        <div class="stay-tags">
+          <span class="stay-tag">2 sleeping zones</span>
+          <span class="stay-tag">Full kitchen</span>
+          <span class="stay-tag">Wraparound deck</span>
+          <span class="stay-tag">Cast-iron fire pit</span>
+          <span class="stay-tag">Private shower</span>
+        </div>
+        <div class="stay-footer">
+          <div class="stay-price">
+            <div class="stay-price-from">from</div>
+            <div><span class="stay-price-amount" id="bigCabinPrice">$289</span><span class="stay-price-per"> / night</span></div>
+          </div>
+          <button class="btn-stay" onclick="quickBook('big')">Book Cabin</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: 2 micro-caravans -->
+    <div style="display:flex;flex-direction:column;gap:2rem;">
+
+      <div class="stay-card reveal reveal-2">
+        <div class="stay-img">
+          <svg class="stay-img-bg" viewBox="0 0 500 200" xmlns="http://www.w3.org/2000/svg" style="display:block;">
+            <defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1e3a1e"/><stop offset="100%" stop-color="#3a5530"/></linearGradient></defs>
+            <rect width="500" height="200" fill="url(#sky2)"/>
+            <g fill="#f5f0e8" opacity="0.4"><circle cx="70" cy="25" r="1.2"/><circle cx="150" cy="15" r="1"/><circle cx="380" cy="20" r="1.2"/><circle cx="450" cy="30" r="1"/></g>
+            <circle cx="420" cy="42" r="20" fill="#f4ede0" opacity="0.7"/>
+            <circle cx="430" cy="36" r="16" fill="#2d4a2a"/>
+            <g fill="#1a2e1a" opacity="0.5"><path d="M0,200 L0,80 L40,200 Z"/><path d="M440,200 L455,75 L490,200 Z"/></g>
+            <g fill="#243d22" opacity="0.65"><path d="M10,200 L35,95 L65,200 Z"/><path d="M415,200 L440,90 L470,200 Z"/></g>
+            <rect x="0" y="160" width="500" height="40" fill="#2d4228" opacity="0.8"/>
+            <!-- Micro caravan -->
+            <rect x="130" y="95" width="240" height="70" rx="5" fill="#8b6914"/>
+            <g stroke="#9a7820" stroke-width="0.8" opacity="0.45"><line x1="130" y1="108" x2="370" y2="108"/><line x1="130" y1="122" x2="370" y2="122"/><line x1="130" y1="136" x2="370" y2="136"/><line x1="130" y1="150" x2="370" y2="150"/></g>
+            <path d="M118,100 L250,55 L382,100 Z" fill="#5a3f18"/>
+            <rect x="148" y="108" width="44" height="32" rx="3" fill="#c4b896" opacity="0.8"/>
+            <line x1="170" y1="108" x2="170" y2="140" stroke="#a09070" stroke-width="1"/>
+            <line x1="148" y1="124" x2="192" y2="124" stroke="#a09070" stroke-width="1"/>
+            <rect x="148" y="108" width="44" height="32" rx="3" fill="#f5d78e" opacity="0.3"/>
+            <rect x="270" y="115" width="26" height="50" rx="3" fill="#5a3a12"/>
+            <circle cx="288" cy="141" r="2.5" fill="#c4956a"/>
+            <circle cx="168" cy="165" r="11" fill="#1a1008" stroke="#2d2010" stroke-width="1.5"/>
+            <circle cx="168" cy="165" r="5" fill="#2d2010"/>
+            <circle cx="255" cy="165" r="11" fill="#1a1008" stroke="#2d2010" stroke-width="1.5"/>
+            <circle cx="255" cy="165" r="5" fill="#2d2010"/>
+            <path d="M130,100 Q250,90 370,100" stroke="#f5d78e" stroke-width="1" fill="none" opacity="0.8"/>
+            <g fill="#f5d78e" opacity="0.9"><circle cx="160" cy="97" r="2.2"/><circle cx="200" cy="92" r="2.2"/><circle cx="250" cy="91" r="2.2"/><circle cx="300" cy="92" r="2.2"/><circle cx="340" cy="96" r="2.2"/></g>
+            <g fill="#2d4228" opacity="0.8"><ellipse cx="50" cy="188" rx="50" ry="22"/><ellipse cx="450" cy="185" rx="55" ry="24"/></g>
+          </svg>
+          <div class="stay-pill">Sleeps 2</div>
+        </div>
+        <div class="stay-body">
+          <div class="stay-name">Micro Caravan</div>
+          <div class="stay-desc">Five identical handcrafted caravans, each in its own secluded clearing. King bed, private deck, outdoor rain shower and all the bush sounds you could ask for.</div>
+          <div class="stay-tags">
+            <span class="stay-tag">King bed</span>
+            <span class="stay-tag">Private deck</span>
+            <span class="stay-tag">Outdoor shower</span>
+          </div>
+          <div class="stay-footer">
+            <div class="stay-price">
+              <div class="stay-price-from">from</div>
+              <div><span class="stay-price-amount" id="microPrice">$179</span><span class="stay-price-per"> / night</span></div>
+            </div>
+            <button class="btn-stay" onclick="quickBook('micro')">Book Caravan</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Experiences mini card -->
+      <div style="background:var(--fern);border-radius:var(--r-xl);padding:2rem 2.25rem;display:flex;flex-direction:column;justify-content:space-between;min-height:120px;" class="reveal reveal-3">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:300;color:white;line-height:1.3;">
+          Every stay includes<br><em style="opacity:0.85;">sauna, cold plunge & jacuzzi.</em>
+        </div>
+        <div style="font-size:0.78rem;font-weight:300;color:rgba(255,255,255,0.6);margin-top:1rem;line-height:1.6;">
+          No extra booking. No extra cost. Just show up and immerse.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCES -->
+<section id="experiences">
+  <div class="reveal">
+    <div class="section-tag">Included with every stay</div>
+    <h2 class="section-title">Forest <em>rituals.</em></h2>
+  </div>
+  <div class="exp-grid">
+    <div class="exp-card reveal">
+      <span class="exp-num">01</span>
+      <div class="exp-title">Wood-fired Sauna</div>
+      <div class="exp-desc">Eucalyptus-fired Finnish sauna. Sessions morning and evening. Book your slot via the guest app after check-in.</div>
+    </div>
+    <div class="exp-card reveal reveal-2">
+      <span class="exp-num">02</span>
+      <div class="exp-title">Cold Plunge</div>
+      <div class="exp-desc">Rainwater-fed cold immersion pool at the heart of the property. Reset your nervous system under the canopy.</div>
+    </div>
+    <div class="exp-card reveal reveal-3">
+      <span class="exp-num">03</span>
+      <div class="exp-title">Outdoor Jacuzzi</div>
+      <div class="exp-desc">Solar-heated hot tub open until 10 PM. Star-gazing optional but highly recommended.</div>
+    </div>
+    <div class="exp-card reveal reveal-4">
+      <span class="exp-num">04</span>
+      <div class="exp-title">Forest Bathing</div>
+      <div class="exp-desc">Guided Shinrin-yoku walks at sunrise through the Byron Bay hinterland rainforest. Join whenever the mood strikes.</div>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<section id="book" style="padding:0;">
+  <div class="book-wrap">
+    <div class="book-left">
+      <div class="book-left-content">
+        <div class="section-tag">Reserve your stay</div>
+        <h2 class="section-title">Your escape<br><em>starts here.</em></h2>
+        <p>Secure your cabin with a fully transparent booking. No platform fees, no hidden charges — you pay exactly what you see.</p>
+        <div class="book-perks">
+          <div class="book-perk"><div class="perk-bullet"></div><div class="perk-text"><strong>Free cancellation</strong> up to 48 hours before arrival</div></div>
+          <div class="book-perk"><div class="perk-bullet"></div><div class="perk-text"><strong>All facilities included</strong> — sauna, cold plunge, jacuzzi</div></div>
+          <div class="book-perk"><div class="perk-bullet"></div><div class="perk-text"><strong>Instant confirmation</strong> via email with keycode access</div></div>
+          <div class="book-perk"><div class="perk-bullet"></div><div class="perk-text"><strong>Secure payment</strong> powered by Stripe — 256-bit SSL</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="book-right">
+      <div class="form-head">
+        <div class="form-title">Book Your Stay</div>
+        <div class="form-sub">Prices update automatically by season</div>
+      </div>
+
+      <!-- Season indicator -->
+      <div class="season-indicator si-low" id="seasonBadge">
+        <div class="si-dot"></div>
+        <span id="seasonText">Low Season — best rates available now</span>
+      </div>
+
+      <!-- Stay type selector -->
+      <div style="margin-bottom:1rem;">
+        <div class="fg" style="margin-bottom:0.6rem;"><label>SELECT YOUR STAY</label></div>
+        <div class="stay-selector">
+          <div class="stay-opt active" id="optMicro" onclick="selectStayType('micro')">
+            <div class="stay-opt-name">Micro Caravan</div>
+            <div class="stay-opt-cap">Up to 2 guests · 5 available</div>
+            <div class="stay-opt-price" id="optMicroPrice">$179 / night</div>
+          </div>
+          <div class="stay-opt" id="optBig" onclick="selectStayType('big')">
+            <div class="stay-opt-name">The Big Cabin</div>
+            <div class="stay-opt-cap">Up to 4 guests · 1 available</div>
+            <div class="stay-opt-price" id="optBigPrice">$289 / night</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="frow">
+        <div class="fg">
+          <label>FIRST NAME</label>
+          <input type="text" id="fName" placeholder="Emma" autocomplete="given-name">
+        </div>
+        <div class="fg">
+          <label>LAST NAME</label>
+          <input type="text" id="lName" placeholder="Wilson" autocomplete="family-name">
+        </div>
+      </div>
+      <div class="fg">
+        <label>EMAIL</label>
+        <input type="email" id="fEmail" placeholder="emma@email.com" autocomplete="email">
+      </div>
+      <div class="frow">
+        <div class="fg">
+          <label>CHECK-IN</label>
+          <input type="date" id="fCheckIn">
+        </div>
+        <div class="fg">
+          <label>CHECK-OUT</label>
+          <input type="date" id="fCheckOut">
+        </div>
+      </div>
+      <div class="guests-row">
+        <div class="g-label">Guests</div>
+        <div class="g-ctrl">
+          <button class="g-btn" onclick="changeGuests(-1)" type="button">−</button>
+          <span class="g-num" id="gNum">2</span>
+          <button class="g-btn" onclick="changeGuests(1)" type="button">+</button>
+        </div>
+      </div>
+      <div class="fg" style="margin-top:0.75rem;">
+        <label>ADD-ONS (OPTIONAL)</label>
+        <select id="fAddOn" onchange="calcPrice()">
+          <option value="0">None</option>
+          <option value="45">Byron Bay Breakfast Hamper (+$45/night)</option>
+          <option value="30">Yoga Mat & Props (+$30)</option>
+          <option value="80">Couples Massage in the Bush (+$80)</option>
+        </select>
+      </div>
+
+      <!-- Price summary -->
+      <div class="price-box" id="priceBox">
+        <div class="pr"><span class="pr-l" id="prNightsLabel">1 night × $179</span><span class="pr-v" id="prBase">$179</span></div>
+        <div class="pr" id="prAddOnRow" style="display:none;"><span class="pr-l" id="prAddOnLabel">Add-on</span><span class="pr-v" id="prAddOnAmt">$0</span></div>
+        <div class="pr"><span class="pr-l">Cleaning fee</span><span class="pr-v">$35</span></div>
+        <div class="pr"><span class="pr-l">GST (10%)</span><span class="pr-v" id="prGST">$21.40</span></div>
+        <hr class="pr-divider">
+        <div class="pr"><span class="pr-l pr-total-l">Total AUD</span><span class="pr-v pr-total-v" id="prTotal">$235.40</span></div>
+      </div>
+
+      <div class="fg">
+        <label>CARD DETAILS</label>
+        <div class="card-wrap" id="cardWrap"></div>
+        <div id="card-err"></div>
+      </div>
+
+      <button class="btn-pay" id="payBtn" onclick="handlePay()">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0;">
+          <rect x="2" y="6.5" width="12" height="9" rx="2" fill="rgba(255,255,255,0.75)"/>
+          <path d="M5 6.5V5a3 3 0 016 0v1.5" stroke="rgba(255,255,255,0.75)" stroke-width="1.5" fill="none"/>
+        </svg>
+        <span class="pay-label">Confirm & Pay <span id="payAmtLabel">$235.40</span></span>
+        <div class="spinner"></div>
+      </button>
+      <div class="ssl-note">
+        <svg width="11" height="12" viewBox="0 0 11 12" fill="none"><path d="M5.5 1L1 3.5v3.5c0 2.5 2 4.5 4.5 5C8 11.5 10 9.5 10 7V3.5L5.5 1z" fill="currentColor" opacity="0.45"/></svg>
+        Payments secured by Stripe · 5% platform fee included
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <div class="section-tag">Our story</div>
+    <h2 class="section-title">Built by hand,<br><em>with intention.</em></h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-imgs reveal">
+      <div class="about-img-1">
+        <img class="aimg" src="https://images.unsplash.com/photo-1510798831971-661eb04b3739?w=700&q=80&auto=format&fit=crop" alt="Eco cabin in the bush" loading="lazy">
+      </div>
+      <div class="about-img-2">
+        <img class="aimg" src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=500&q=80&auto=format&fit=crop" alt="Byron Bay hinterland forest" loading="lazy">
+      </div>
+      <div class="about-badge">
+        <div class="about-badge-num">2020</div>
+        <div class="about-badge-text">Founded</div>
+      </div>
+    </div>
+    <div class="about-text reveal reveal-2">
+      <p>The Village Eco Stay was born out of a simple belief: that you don't need much to feel truly alive. Five micro-caravans and one generous cabin, each hand-built from sustainably sourced local timber, placed carefully within the landscape rather than imposed on it.</p>
+      <p>We're 12 minutes from Byron Bay town but genuinely a world away. No WiFi in the cabins — on purpose. Just the creek, the night sky, and however long you need to remember what quiet feels like.</p>
+      <div class="about-values">
+        <div class="av-card">
+          <div class="av-title">100% Solar</div>
+          <div class="av-desc">All power generated on-site from renewable sources</div>
+        </div>
+        <div class="av-card">
+          <div class="av-title">Rainwater only</div>
+          <div class="av-desc">Collected, filtered and purified on the property</div>
+        </div>
+        <div class="av-card">
+          <div class="av-title">Local timber</div>
+          <div class="av-desc">Every caravan built from sustainably sourced NSW hardwood</div>
+        </div>
+        <div class="av-card">
+          <div class="av-title">Wildlife corridor</div>
+          <div class="av-desc">Property managed as a registered biodiversity offset</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section id="reviews">
+  <div style="text-align:center;" class="reveal">
+    <div class="section-tag" style="justify-content:center;">Guest stories</div>
+    <h2 class="section-title">What they <em>say.</em></h2>
+  </div>
+  <div class="rev-grid">
+    <div class="rev-card reveal">
+      <div class="rev-stars">★★★★★</div>
+      <div class="rev-text">"Switching between sauna and cold plunge under the stars was genuinely transformative. The caravan is a work of art."</div>
+      <div class="rev-author">
+        <div class="rev-avatar" style="background:var(--fern);">SR</div>
+        <div><div class="rev-name">Sophie R.</div><div class="rev-loc">Melbourne, VIC</div></div>
+      </div>
+    </div>
+    <div class="rev-card reveal reveal-2">
+      <div class="rev-stars">★★★★★</div>
+      <div class="rev-text">"We extended from one night to five. Falling asleep to the forest, waking up to birds — nothing compares."</div>
+      <div class="rev-author">
+        <div class="rev-avatar" style="background:var(--clay);">JM</div>
+        <div><div class="rev-name">James & Maya</div><div class="rev-loc">Sydney, NSW</div></div>
+      </div>
+    </div>
+    <div class="rev-card reveal reveal-3">
+      <div class="rev-stars">★★★★★</div>
+      <div class="rev-text">"The Big Cabin was perfect for our group of four. So much space, and the private deck with the fire pit was magical every night."</div>
+      <div class="rev-author">
+        <div class="rev-avatar" style="background:var(--bark);">TC</div>
+        <div><div class="rev-name">Tom C.</div><div class="rev-loc">Brisbane, QLD</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div style="text-align:center;" class="reveal">
+    <div class="section-tag" style="justify-content:center;">Helpful answers</div>
+    <h2 class="section-title">Things you <em>wonder.</em></h2>
+  </div>
+  <div class="faq-inner">
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">How far is The Village from Byron Bay town?<span class="faq-icon">+</span></button>
+      <div class="faq-a">We're 12 minutes (8 km) from Byron Bay town centre, in the quiet hinterland near Bangalow. Close enough to grab dinner in town, far enough to genuinely disconnect.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">Are the 5 micro-caravans identical?<span class="faq-icon">+</span></button>
+      <div class="faq-a">They share the same thoughtful design — king bed, private deck, outdoor rain shower, and mini-kitchen — but each sits in its own secluded clearing with a slightly different forest outlook. You book a caravan, not a specific one; all are equally lovely.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">Is there WiFi?<span class="faq-icon">+</span></button>
+      <div class="faq-a">No WiFi in the cabins — intentionally. We believe it's one of our best features. Emergency mobile coverage is available across the property, and there's a connection point in the communal area if truly needed.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">What's included with a stay?<span class="faq-icon">+</span></button>
+      <div class="faq-a">All stays include access to the wood-fired sauna, cold plunge pool, outdoor jacuzzi, communal kitchen, and guided sunrise forest walks. There are no extra booking fees for any of these — they're just part of being here.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">What are the peak season dates and prices?<span class="faq-icon">+</span></button>
+      <div class="faq-a">Low season (May–Sep): Micro $179/n, Big Cabin $289/n. High season (Oct–Apr): Micro $229/n, Big Cabin $359/n. Peak season (Dec 20–Jan 10, Easter weekend, long weekends): Micro $279/n, Big Cabin $439/n. Prices are per night and all inclusive of GST.</div>
+    </div>
+    <div class="faq-item reveal">
+      <button class="faq-q" onclick="toggleFaq(this)">What is the cancellation policy?<span class="faq-icon">+</span></button>
+      <div class="faq-a">Free cancellation up to 48 hours before check-in for a full refund. Cancellations within 48 hours receive a 50% refund. No-shows are non-refundable. Manage everything via your confirmation email.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-logo">The Village <span>Eco Stay</span></div>
+      <div class="footer-desc">A handcrafted eco retreat in the Byron Bay hinterland. Where the bush is the amenity and stillness is the luxury.</div>
+    </div>
+    <div class="footer-col">
+      <h4>Stay</h4>
+      <ul>
+        <li><a href="#stays">Micro Caravans</a></li>
+        <li><a href="#stays">The Big Cabin</a></li>
+        <li><a href="#experiences">Experiences</a></li>
+        <li><a href="#book">Book Now</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Information</h4>
+      <ul>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#">Cancellation Policy</a></li>
+        <li><a href="#">Getting Here</a></li>
+        <li><a href="#">Gift Vouchers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <ul>
+        <li><a href="mailto:hello@thevillageecostay.com.au">hello@thevillageecostay.com.au</a></li>
+        <li><a href="tel:+61266851234">+61 2 6685 1234</a></li>
+        <li><a href="#">Byron Bay, NSW 2481</a></li>
+        <li><a href="#">@thevillageecostay</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 The Village Eco Stay · ABN 00 000 000 000</span>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Accessibility</a>
+    </div>
+  </div>
+</footer>
+
+<!-- SUCCESS -->
+<div id="overlay">
+  <div class="success-box">
+    <div class="sc-icon">
+      <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+        <path d="M7 14l5 5 9-9" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="sc-title">You're booked!</div>
+    <div class="sc-text" id="scText">Your stay is confirmed. Check your email for the full details and keycode access.</div>
+    <div class="sc-ref" id="scRef">Booking reference: TVE-000000</div>
+    <button class="sc-close" onclick="closeOverlay()">Back to home</button>
+  </div>
+</div>
+
+<script>
+// ─── CURSOR ───
+const cur = document.getElementById('cursor');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .stay-opt, .exp-card, .stay-card').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('big'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('big'));
+});
+
+// ─── NAV ───
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// ─── SEASONAL PRICING ───
+const PRICING = {
+  micro: { low:179, high:229, peak:279 },
+  big:   { low:289, high:359, peak:439 }
+};
+const SEASONS = [
+  // peak
+  { name:'peak',  label:'Peak Season — highest demand dates', start:[12,20], end:[1,10] },
+  { name:'peak',  label:'Peak Season — Easter long weekend',  start:[4,4],  end:[4,9]  },
+  // high (Oct–Apr, minus peak)
+  { name:'high',  label:'High Season — popular travel period', months:[10,11,1,2,3,4] },
+  // low (May–Sep)
+  { name:'low',   label:'Low Season — best rates available now', months:[5,6,7,8,9] }
+];
+
+function getSeason(date) {
+  const m = date.getMonth() + 1;
+  const d = date.getDate();
+  // Christmas peak
+  if ((m === 12 && d >= 20) || (m === 1 && d <= 10)) return 'peak';
+  // Easter approx (Apr 4–9 as placeholder)
+  if (m === 4 && d >= 4 && d <= 9) return 'peak';
+  if ([10,11,1,2,3,4].includes(m)) return 'high';
+  return 'low';
+}
+
+function getSeasonForRange(ci, co) {
+  // Use check-in date's season
+  if (!ci) return 'low';
+  return getSeason(new Date(ci));
+}
+
+let stayType = 'micro';
+let guestsCount = 2;
+const CLEANING = 35;
+
+function getNights() {
+  const ci = document.getElementById('fCheckIn').value;
+  const co = document.getElementById('fCheckOut').value;
+  if (!ci || !co) return 1;
+  const diff = Math.round((new Date(co) - new Date(ci)) / 86400000);
+  return diff > 0 ? diff : 1;
+}
+
+function calcPrice() {
+  const nights = getNights();
+  const ci = document.getElementById('fCheckIn').value;
+  const season = getSeasonForRange(ci);
+  const nightly = PRICING[stayType][season];
+
+  // Update season badge
+  const badge = document.getElementById('seasonBadge');
+  const seasonLabels = {
+    low:  { cls:'si-low',  txt:'Low Season — best rates available now' },
+    high: { cls:'si-high', txt:'High Season — popular travel dates' },
+    peak: { cls:'si-peak', txt:'Peak Season — Christmas / Easter' }
+  };
+  badge.className = 'season-indicator ' + seasonLabels[season].cls;
+  document.getElementById('seasonText').textContent = seasonLabels[season].txt;
+
+  // Update option prices
+  const microNightly = PRICING.micro[season];
+  const bigNightly = PRICING.big[season];
+  document.getElementById('optMicroPrice').textContent = '$' + microNightly + ' / night';
+  document.getElementById('optBigPrice').textContent = '$' + bigNightly + ' / night';
+  document.getElementById('microPrice').textContent = '$' + microNightly;
+  document.getElementById('bigCabinPrice').textContent = '$' + bigNightly;
+
+  const base = nightly * nights;
+  const addOnSel = document.getElementById('fAddOn');
+  const addOnVal = parseInt(addOnSel.value);
+  const addOnName = addOnSel.options[addOnSel.selectedIndex].text.split(' (')[0];
+  const addOnTotal = addOnVal * nights;
+  const subtotal = base + addOnTotal + CLEANING;
+  const gst = subtotal * 0.1;
+  const grand = subtotal + gst;
+
+  document.getElementById('prNightsLabel').textContent = `${nights} night${nights>1?'s':''} × $${nightly}`;
+  document.getElementById('prBase').textContent = '$' + base;
+  if (addOnVal > 0) {
+    document.getElementById('prAddOnRow').style.display = 'flex';
+    document.getElementById('prAddOnLabel').textContent = addOnName;
+    document.getElementById('prAddOnAmt').textContent = '$' + addOnTotal;
+  } else {
+    document.getElementById('prAddOnRow').style.display = 'none';
+  }
+  document.getElementById('prGST').textContent = '$' + gst.toFixed(2);
+  document.getElementById('prTotal').textContent = '$' + grand.toFixed(2);
+  document.getElementById('payAmtLabel').textContent = '$' + grand.toFixed(2);
+
+  return { grand, season, nightly, nights };
+}
+
+function selectStayType(type) {
+  stayType = type;
+  document.getElementById('optMicro').classList.toggle('active', type === 'micro');
+  document.getElementById('optBig').classList.toggle('active', type === 'big');
+  const maxG = type === 'big' ? 4 : 2;
+  if (guestsCount > maxG) { guestsCount = maxG; document.getElementById('gNum').textContent = maxG; }
+  calcPrice();
+}
+
+function changeGuests(delta) {
+  const max = stayType === 'big' ? 4 : 2;
+  guestsCount = Math.max(1, Math.min(max, guestsCount + delta));
+  document.getElementById('gNum').textContent = guestsCount;
+}
+
+function quickBook(type) {
+  selectStayType(type);
+  document.getElementById('book').scrollIntoView({ behavior:'smooth' });
+}
+
+// ─── DATES ───
+(function initDates() {
+  const today = new Date();
+  const t1 = new Date(today); t1.setDate(today.getDate()+1);
+  const t2 = new Date(today); t2.setDate(today.getDate()+2);
+  const fmt = d => d.toISOString().split('T')[0];
+  const ci = document.getElementById('fCheckIn');
+  const co = document.getElementById('fCheckOut');
+  ci.value = fmt(t1); co.value = fmt(t2);
+  ci.min = fmt(today); co.min = fmt(t1);
+  ci.addEventListener('change', () => {
+    const d = new Date(ci.value); d.setDate(d.getDate()+1);
+    co.min = d.toISOString().split('T')[0];
+    if (co.value <= ci.value) co.value = d.toISOString().split('T')[0];
+    calcPrice();
+  });
+  co.addEventListener('change', calcPrice);
+  calcPrice();
+})();
+
+// ─── STRIPE ───
+let stripe, card;
+(function initStripe() {
+  try {
+    // ⚡ REPLACE WITH YOUR STRIPE PUBLISHABLE KEY:
+    // pk_live_... (production) or pk_test_... (testing)
+    stripe = Stripe('pk_test_REPLACE_WITH_YOUR_PUBLISHABLE_KEY');
+    const els = stripe.elements({
+      fonts:[{cssSrc:'https://fonts.googleapis.com/css2?family=Outfit:wght@300&display=swap'}]
+    });
+    card = els.create('card', {
+      style:{
+        base:{
+          fontFamily:"'Outfit', sans-serif", fontSize:'15px',
+          color:'#2c2016', '::placeholder':{color:'#b0a090'},
+          iconColor:'#5a6e4a'
+        },
+        invalid:{ color:'#c0392b', iconColor:'#c0392b' }
+      }
+    });
+    card.mount('#cardWrap');
+    card.on('focus', () => document.getElementById('cardWrap').classList.add('f'));
+    card.on('blur', () => document.getElementById('cardWrap').classList.remove('f'));
+    card.on('change', e => {
+      document.getElementById('card-err').textContent = e.error ? e.error.message : '';
+    });
+  } catch(e) {
+    document.getElementById('cardWrap').innerHTML =
+      '<div style="font-size:0.8rem;color:var(--soil);opacity:0.5;padding:0.4rem 0;">Add your Stripe publishable key to enable card payments.</div>';
+  }
+})();
+
+async function handlePay() {
+  const err = document.getElementById('card-err');
+  const btn = document.getElementById('payBtn');
+
+  // ── Validate ────────────────────────────────────────────────────────────
+  const fName = document.getElementById('fName').value.trim();
+  const lName = document.getElementById('lName').value.trim();
+  const email = document.getElementById('fEmail').value.trim();
+  if (!fName) { err.textContent = 'Please enter your first name.'; return; }
+  if (!lName) { err.textContent = 'Please enter your last name.'; return; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Please enter a valid email.'; return; }
+  const nights = getNights();
+  if (nights < 1) { err.textContent = 'Please select valid dates.'; return; }
+  err.textContent = '';
+
+  if (!stripe || !card) { showSuccess(true, fName, email); return; }
+
+  btn.classList.add('loading');
+  btn.disabled = true;
+
+  try {
+    // Step 1: tokenise the card on the client (never sends raw numbers to our server)
+    const { paymentMethod, error: pmError } = await stripe.createPaymentMethod({
+      type: 'card',
+      card,
+      billing_details: { name: `${fName} ${lName}`, email },
+    });
+
+    if (pmError) {
+      err.textContent = pmError.message;
+      btn.classList.remove('loading'); btn.disabled = false;
+      return;
+    }
+
+    // Step 2: send the token + booking details to our backend
+    const addOnSel = document.getElementById('fAddOn');
+    const addOnValue = parseInt(addOnSel.value);
+
+    const response = await fetch('/api/create-payment-intent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        paymentMethodId: paymentMethod.id,
+        stayType,
+        checkIn:  document.getElementById('fCheckIn').value,
+        checkOut: document.getElementById('fCheckOut').value,
+        guests:   guestsCount,
+        addOnValue,
+        firstName: fName,
+        lastName:  lName,
+        email,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      err.textContent = data.error || 'Payment failed. Please try again.';
+      btn.classList.remove('loading'); btn.disabled = false;
+      return;
+    }
+
+    // Step 3a: payment succeeded immediately
+    if (data.success) {
+      btn.classList.remove('loading'); btn.disabled = false;
+      showSuccess(false, fName, email, data.bookingRef);
+      return;
+    }
+
+    // Step 3b: 3D Secure required — let Stripe handle the challenge
+    if (data.requiresAction) {
+      const { error: actionError, paymentIntent } = await stripe.handleNextAction({
+        clientSecret: data.clientSecret,
+      });
+      btn.classList.remove('loading'); btn.disabled = false;
+      if (actionError) {
+        err.textContent = actionError.message;
+      } else if (paymentIntent.status === 'succeeded') {
+        showSuccess(false, fName, email, 'TVE-' + paymentIntent.id.slice(-6).toUpperCase());
+      } else {
+        err.textContent = 'Authentication failed. Please try again.';
+      }
+      return;
+    }
+
+    err.textContent = data.error || 'Unexpected error. Please try again.';
+    btn.classList.remove('loading'); btn.disabled = false;
+
+  } catch (e) {
+    console.error(e);
+    err.textContent = 'Something went wrong. Please try again.';
+    btn.classList.remove('loading'); btn.disabled = false;
+  }
+}
+
+function showSuccess(demo, name, email, ref) {
+  ref = ref || 'TVE-' + Math.random().toString(36).substr(2,6).toUpperCase();
+  const cabin = stayType === 'big' ? 'The Big Cabin' : 'Micro Caravan';
+  const ci = document.getElementById('fCheckIn').value;
+  const co = document.getElementById('fCheckOut').value;
+  document.getElementById('scText').textContent =
+    `${demo?'[Demo mode] ':''}Thank you, ${name || 'friend'}! Your ${cabin} from ${ci} to ${co} is confirmed. A full confirmation will be sent to ${email||'your email'} with keycode and arrival details.`;
+  document.getElementById('scRef').textContent = 'Booking reference: ' + ref;
+  document.getElementById('overlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeOverlay() {
+  document.getElementById('overlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+
+// ─── FAQ ───
+function toggleFaq(btn) {
+  const item = btn.closest('.faq-item');
+  const open = item.classList.contains('open');
+  document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
+  if (!open) item.classList.add('open');
+}
+
+// ─── SCROLL REVEAL ───
+const ro = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
+}, { threshold:0.08, rootMargin:'0px 0px -30px 0px' });
+document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+</script>
+
+</body>
+</html>
