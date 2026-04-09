@@ -3,14 +3,13 @@
   "version": "1.0.0",
   "description": "The Village Eco Stay — booking site with Stripe Connect",
   "scripts": {
-    "dev": "vercel dev",
     "deploy": "vercel --prod"
-  },
+},
   "dependencies": {
     "stripe": "^14.25.0"
   },
   "devDependencies": {
-    "vercel": "^37.0.0"
+    "vercel": "^50.42.0"
   },
   "engines": {
     "node": ">=18.x"
